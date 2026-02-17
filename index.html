@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ToDo List</title>
+    <style>
+        body {
+            font-family: Arial;
+            max-width: 500px;
+            margin: 40px auto;
+        }
+
+        input, button {
+            padding: 8px;
+            margin: 5px 0;
+        }
+
+        li {
+            margin: 8px 0;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            color: gray;
+        }
+    </style>
+</head>
+<body>
+
+<h2>ToDo List</h2>
+
+<input type="text" id="title" placeholder="Task title" />
+<input type="text" id="description" placeholder="Task description" />
+<button onclick="handleSubmit()" id="submitBtn">Add Task</button>
+
+<ul id="taskList"></ul>
+
+<script>
+    const API_URL = "http://127.0.0.1:8000";
+    let editingTaskId = null;
+
+    async function fetchTasks() {
+        const response = await fetch(`${API_URL}/tasks`);
+        const tasks = await response.json();
+
+        const list = document.getElementById("taskList");
+        list.innerHTML = "";
+
+        tasks.forEach(task => {
+            const li = document.createElement("li");
+            li.className = task.completed ? "completed" : "";
+
+            li.innerHTML = `
+                <strong>${task.title}</strong> - ${task.description}
+                <button onclick="editTask(${task.id}, '${task.title}', '${task.description}')">Edit</button>
+                <button onclick="deleteTask(${task.id})">Delete</button>
+            `;
+
+            list.appendChild(li);
+        });
+    }
+
+    async function handleSubmit() {
+        const title = document.getElementById("title").value;
+        const description = document.getElementById("description").value;
+
+        if (editingTaskId === null) {
+            // CREATE
+            await fetch(`${API_URL}/tasks`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    title,
+                    description,
+                    completed: false
+                })
+            });
+        } else {
+            // UPDATE
+            await fetch(`${API_URL}/tasks/${editingTaskId}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    title,
+                    description,
+                    completed: false
+                })
+            });
+
+            editingTaskId = null;
+            document.getElementById("submitBtn").innerText = "Add Task";
+        }
+
+        document.getElementById("title").value = "";
+        document.getElementById("description").value = "";
+
+        fetchTasks();
+    }
+
+    function editTask(id, title, description) {
+        document.getElementById("title").value = title;
+        document.getElementById("description").value = description;
+
+        editingTaskId = id;
+        document.getElementById("submitBtn").innerText = "Update Task";
+    }
+
+    async function deleteTask(id) {
+        await fetch(`${API_URL}/tasks/${id}`, {
+            method: "DELETE"
+        });
+
+        fetchTasks();
+    }
+
+    fetchTasks();
+</script>
+
+</body>
+</html>
