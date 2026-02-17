@@ -33,3 +33,5 @@ uvicorn app.main:app --reload
 
 Swagger UI:
 http://127.0.0.1:8000/docs
+
+<img width="1919" height="812" alt="image" src="https://github.com/user-attachments/assets/344db2ba-d860-4e07-8f1c-aacb2b5f7e93" />
